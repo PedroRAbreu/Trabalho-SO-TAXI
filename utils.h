@@ -5,49 +5,40 @@
 #ifndef TRABALHO_SO_TAXI_UTILS_H
 #define TRABALHO_SO_TAXI_UTILS_H
 
-/*
- * Este header vai servir para colocar-mos as estruturas e os includes.
- * Depois e so chamar nos ficheiros.
- * */
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
 #include <string.h>
+#include <unistd.h>
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <signal.h>
+#include <ctype.h>
+#include <sys/select.h>
 #include <pthread.h>
+#include <signal.h>
 
 #define MAX_UTILIZADORES 30
 #define MAX_VEICULOS 10
 #define TAM_STR 100
-
-#define SERVER_FIFO "/temp/fifo_serv"
-#define CLIENT_FIFO "/temp/fifo_cli_%d"
+#define SERVER_FIFO "/tmp/fifo_serv"
+#define CLIENT_FIFO "/tmp/fifo_cli_%d"
 
 typedef struct {
-    pid_t pid_cli;
+    pid_t pid;
     char nome[TAM_STR];
-    char comando[TAM_STR];
-    //para o agendamento:
+    char cmd[TAM_STR];
     int hora;
-    char origem[TAM_STR];
-    char destino[TAM_STR];
-    int distancia;
-    //para o cancelamento:
-    int id_servico;
-}PEDIDO_CLI;
+    int dist;
+    int id_serv;
+} PEDIDO_CLI;
+
 
 typedef struct {
-    int tipo;
-    char msg[TAM_STR];
-
-    //int pid_veiculo;
-    //int id_servico;
-
-}RESPOSTA; //do controlador
+    int tipo;  // 1=Info, 2=Erro, 3=TaxiChegou
+    char str[TAM_STR];
+    int pid_vec;
+} RESPOSTA;
 
 
 #endif //TRABALHO_SO_TAXI_UTILS_H
