@@ -11,4 +11,4 @@ cliente: cliente.c utils.h
 veiculo: veiculo.c utils.h
 	    $(CC) veiculo.c -o veiculo
 
-clean: rm *.o controlador cliente veiculo fifo*
+clean: rm *.o controlador cliente veiculo /tmp/fifo*
