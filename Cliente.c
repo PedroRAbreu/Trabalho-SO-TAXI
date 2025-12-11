@@ -9,6 +9,7 @@ int main(int argc, char *argv[]) {
     PEDIDO_CLI p;
     fd_set fds;
     char cmd_buf[TAM_STR];
+    int pid_taxi_atribuido;
 
     if (argc != 2) {
         printf("Exemplo: ./cliente <nome>\n");
@@ -17,7 +18,7 @@ int main(int argc, char *argv[]) {
 
 
     if (access(SERVER_FIFO, F_OK) != 0) {
-        printf("[ERRO] O servidor nao esta a correr\n");
+        printf("[ERRO] O servidor ainda nao existe\n");
         exit(3);
     }
 
@@ -32,8 +33,33 @@ int main(int argc, char *argv[]) {
     fd = open(SERVER_FIFO, O_WRONLY);
     fd_cli = open(str, O_RDWR);
 
-    printf("Bem-vindo %s! (agendar <hora> <dist> | sair)\n", p.nome);
+    printf("A contactar o servidor...\n");
 
+
+    strcpy(p.cmd, "LOGIN");
+    write(fd, &p, sizeof(PEDIDO_CLI));
+
+
+    n = read(fd_cli, &r, sizeof(RESPOSTA));
+
+    if (n == sizeof(RESPOSTA)) {
+        if (r.flag == 2) {
+            printf("[CONTROLADOR] %s\n", r.str);
+            close(fd);
+            close(fd_cli);
+            unlink(str);
+            exit(1);
+        } else {
+            printf("[CONTROLADOR] %s\n", r.str);
+        }
+    } else {
+        printf("[ERRO] Sem resposta do servidor.\n");
+        close(fd);
+        close(fd_cli);
+        unlink(str);
+        exit(1);
+    }
+        printf("Bem-vindo %s! (agendar <hora> <dist> | sair)\n", p.nome);
     do {
         FD_ZERO(&fds);
         FD_SET(0, &fds);
@@ -62,8 +88,9 @@ int main(int argc, char *argv[]) {
             if (FD_ISSET(fd_cli, &fds)) {
                 n = read(fd_cli, &r, sizeof(RESPOSTA));
                 if (n == sizeof(RESPOSTA)) {
-                    printf("[MSG] %s\n", r.str);
-                    if (r.tipo == 3) printf("Escreva 'entrar'...\n");
+                    printf("%s\n", r.str);
+                    if (r.flag == 3)
+                        printf("Escreva 'entrar'...\n");
                 }
             }
         }
