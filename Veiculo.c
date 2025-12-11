@@ -5,7 +5,7 @@
 #include "utils.h"
 
 int andamento = 1;
-void stop(int s) { andamento = 0; }
+void stop(int s) { andamento = 0; } // caso receba o SIGUSR1
 
 int main(int argc, char *argv[]) {
     if (argc != 3) return 1;
@@ -20,7 +20,7 @@ int main(int argc, char *argv[]) {
 
     int fd = open(fifo, O_WRONLY);
     RESPOSTA r;
-    r.tipo = 3;
+    r.flag = 3;
     strcpy(r.str, "TAXI CHEGOU!");
     write(fd, &r, sizeof(RESPOSTA));
     close(fd);
@@ -36,7 +36,7 @@ int main(int argc, char *argv[]) {
 
 
     fd = open(fifo, O_WRONLY);
-    r.tipo = 1;
+    r.flag = 1;
     if (andamento == 1) {
         strcpy(r.str, "Viagem Concluida");
     } else {

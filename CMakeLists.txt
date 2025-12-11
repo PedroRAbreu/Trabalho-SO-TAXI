@@ -9,7 +9,6 @@ add_executable(Trabalho_SO_TAXI
         Cliente.c
         Controlador.c
         utils.h
-        main.c
         makefile
         Veiculo.c
 )
