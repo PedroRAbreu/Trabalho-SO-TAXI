@@ -37,6 +37,7 @@ typedef struct {
 typedef struct {
     int tipo;  // 1=Info, 2=Erro, 3=TaxiChegou
     char str[TAM_STR];
+    pid_t pid;
     int pid_vec;
 } RESPOSTA;
 

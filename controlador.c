@@ -38,7 +38,6 @@ void *acompanha_veiculo(void *data) {
     char buffer[TAM_STR];
     int n;
 
-
     while(ptd->continua) {
         n = read(ptd->frota[id].pipe, buffer, sizeof(buffer)-1);
         if (n <= 0)
@@ -68,7 +67,8 @@ void lancar_veiculo(TDATA *ptd, int iserv, int itaxi) {
 
     if (fork() == 0) {
         close(pfd[0]);
-
+        dup2(pfd[1],STDOUT_FILENO);//redireciona stdout ->pipe
+        close(pfd[1]);
 
         sprintf(s_dist, "%d", ptd->agenda[iserv].dist);
         sprintf(s_fifo, CLIENT_FIFO, ptd->agenda[iserv].pid_cli);
@@ -78,12 +78,13 @@ void lancar_veiculo(TDATA *ptd, int iserv, int itaxi) {
 
 
         execl("./veiculo", "veiculo", s_dist, s_fifo, s_pipe, NULL);
+        perror("execl");
         exit(1);
     } else {
         close(pfd[1]);
         ptd->frota[itaxi].ocupado = 1;
-        ptd->frota[itaxi].pipe = pfd[0];
-        ptd->agenda[iserv].estado = 1;
+        ptd->frota[itaxi].pipe = pfd[0]; //leitura do pipe
+        ptd->agenda[iserv].estado = 1; // guardar o pid do veiculo
 
         printf("Taxi %d saiu para servico %d (FD: %d)\n", itaxi+1, ptd->agenda[iserv].id, pfd[0]);
 

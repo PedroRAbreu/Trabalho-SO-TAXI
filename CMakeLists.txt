@@ -6,10 +6,9 @@ set(CMAKE_C_STANDARD 11)
 include_directories(.)
 
 add_executable(Trabalho_SO_TAXI
-        Cliente.c
-        Controlador.c
+        cliente.c
+        controlador.c
         utils.h
-        main.c
         makefile
-        Veiculo.c
+        veiculo.c
 )

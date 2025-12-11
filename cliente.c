@@ -36,8 +36,8 @@ int main(int argc, char *argv[]) {
 
     do {
         FD_ZERO(&fds);
-        FD_SET(0, &fds);
-        FD_SET(fd_cli, &fds);
+        FD_SET(0, &fds);// inoput do teclado
+        FD_SET(fd_cli, &fds);//resposta do servidor
 
         res = select(fd_cli + 1, &fds, NULL, NULL, NULL);
 
